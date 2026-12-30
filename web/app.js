@@ -87,7 +87,7 @@ const homNay = {
       parserState.tokens[i - 2].attrJoin('class', 'task-item');
     });
   });
-  const editor = CodeMirror.fromTextArea($('#editor'), {mode: 'gfm', lineNumbers: true, lineWrapping: true, tabSize: 2, viewportMargin: 20, extraKeys: {
+  const editor = CodeMirror.fromTextArea($('#editor'), {mode: 'gfm', theme: 'studio', lineNumbers: true, lineWrapping: true, tabSize: 2, viewportMargin: 20, extraKeys: {
     Enter: 'newlineAndIndentContinueMarkdownList',
     'Ctrl-B': () => format('bold'), 'Cmd-B': () => format('bold'),
     'Ctrl-I': () => format('italic'), 'Cmd-I': () => format('italic'),
