@@ -1,0 +1,29 @@
+{
+  "name": "markdown-studio-vn",
+  "version": "1.0.0",
+  "description": "Vietnamese Markdown workspace with private local documents, live preview and standalone exports; based on jbt/markdown-editor.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "node scripts/serve.mjs",
+    "test": "playwright test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shirmtry/markdown-studio-vn.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/shirmtry/markdown-studio-vn/issues"
+  },
+  "homepage": "https://shirmtry.github.io/markdown-studio-vn/",
+  "dependencies": {
+    "dompurify": "3.5.2",
+    "markdown-it": "15.3.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1"
+  }
+}

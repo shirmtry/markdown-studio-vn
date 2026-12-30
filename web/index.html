@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Không gian soạn Markdown riêng tư: tự lưu nhiều tài liệu, xem trước tức thì, xuất HTML và in PDF ngay trong trình duyệt.">
+  <meta name="theme-color" content="#f7f8fc">
+  <title>Markdown Studio — Viết rõ, nghĩ sâu</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="vendor/codemirror.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#workspace">Đến vùng soạn thảo</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Tài liệu">
+      <a class="brand" href="./"><span class="brand-icon">m<span>↓</span></span><span>Markdown<span class="brand-sub">STUDIO / KHÔNG GIAN VIẾT</span></span></a>
+      <button class="primary new-document" id="new-document"><span aria-hidden="true">＋</span> Tài liệu mới</button>
+      <div class="section-heading"><span>THƯ VIỆN CỦA BẠN</span><span id="document-count">0</span></div>
+      <label class="search-wrap"><span aria-hidden="true">⌕</span><input id="search-documents" type="search" placeholder="Tìm tài liệu…" aria-label="Tìm tài liệu"></label>
+      <div class="document-list" id="document-list"></div>
+      <div class="sidebar-bottom">
+        <button class="quiet full" id="import-document">↥ &nbsp; Mở file Markdown</button>
+        <button class="quiet full" id="backup">⇩ &nbsp; Sao lưu thư viện</button>
+        <button class="quiet full" id="restore">↻ &nbsp; Khôi phục bản sao lưu</button>
+        <div class="privacy-note"><span class="status-dot"></span> Dữ liệu lưu trên thiết bị này</div>
+        <a class="source-link" href="https://github.com/shirmtry/markdown-studio-vn" target="_blank" rel="noopener noreferrer">Mã nguồn · ISC · Dựa trên jbt ↗</a>
+      </div>
+    </aside>
+    <main class="main" id="workspace">
+      <header class="topbar">
+        <button class="icon-button mobile-only" id="toggle-sidebar" aria-label="Mở danh sách tài liệu" aria-expanded="false">☰</button>
+        <div class="breadcrumb">Không gian cá nhân <span>/</span> <strong id="breadcrumb-title">Tài liệu</strong></div>
+        <div class="top-actions">
+          <span class="save-status" id="save-status" role="status">Đã lưu</span>
+          <button class="icon-button" id="theme" aria-label="Bật giao diện tối" title="Đổi giao diện sáng / tối">◐</button>
+          <button class="button export-button" id="export-markdown">↓ <span>Tải .md</span></button>
+        </div>
+      </header>
+      <section class="document-header" aria-label="Thông tin tài liệu">
+        <div class="eyebrow"><span class="purple-dot"></span> MỖI Ý TƯỞNG ĐỀU XỨNG ĐÁNG ĐƯỢC VIẾT RA</div>
+        <input class="document-title" id="document-title" aria-label="Tên tài liệu" maxlength="160" placeholder="Tài liệu không tên">
+        <div class="document-meta"><span id="modified-date"></span><span>·</span><span id="word-count">0 từ</span><span>·</span><span id="reading-time">1 phút đọc</span></div>
+      </section>
+      <div class="toolbar" role="toolbar" aria-label="Định dạng Markdown">
+        <div class="format-actions">
+          <button data-format="heading" title="Tiêu đề" aria-label="Chèn tiêu đề">H₂</button>
+          <button data-format="bold" title="In đậm (Ctrl+B)" aria-label="In đậm"><b>B</b></button>
+          <button data-format="italic" title="In nghiêng (Ctrl+I)" aria-label="In nghiêng"><i>I</i></button>
+          <span class="toolbar-divider"></span>
+          <button data-format="link" title="Liên kết" aria-label="Chèn liên kết">↗</button>
+          <button data-format="quote" title="Trích dẫn" aria-label="Chèn trích dẫn">❞</button>
+          <button data-format="code" title="Khối mã" aria-label="Chèn khối mã">&lt;/&gt;</button>
+          <button data-format="list" title="Danh sách" aria-label="Chèn danh sách">☷</button>
+          <button data-format="task" title="Việc cần làm" aria-label="Chèn việc cần làm">☑</button>
+          <button data-format="table" title="Bảng" aria-label="Chèn bảng">▦</button>
+        </div>
+        <div class="view-switch" role="group" aria-label="Chế độ xem">
+          <button data-view="edit" aria-pressed="false">Soạn</button>
+          <button data-view="split" class="active" aria-pressed="true">Song song</button>
+          <button data-view="preview" aria-pressed="false">Xem trước</button>
+        </div>
+      </div>
+      <div class="editor-grid" id="editor-grid" data-view="split">
+        <section class="editor-panel" aria-label="Soạn Markdown">
+          <div class="panel-label"><span>MARKDOWN</span><span>.md</span></div>
+          <label class="sr-only" for="editor">Nội dung Markdown</label><textarea id="editor" spellcheck="false"></textarea>
+        </section>
+        <section class="preview-panel" aria-label="Bản xem trước">
+          <div class="panel-label"><span>XEM TRƯỚC TRỰC TIẾP</span><button class="text-button" id="export-html">Xuất HTML ↗</button></div>
+          <article class="prose" id="preview"></article>
+        </section>
+        <aside class="outline-panel" aria-label="Mục lục"><div class="panel-label">TRONG TÀI LIỆU NÀY</div><nav id="outline"></nav><div class="tip"><span>✦ GÓC NHỎ TẬP TRUNG</span><p>Ý tưởng đầu tiên không cần hoàn hảo. Cứ viết, rồi bạn sẽ tìm thấy nhịp của mình.</p><kbd>Ctrl</kbd> + <kbd>S</kbd> để tải file</div></aside>
+      </div>
+      <footer class="statusbar"><span id="character-count">0 ký tự</span><span>UTF-8 <span class="status-separator">/</span> Markdown</span><div class="footer-actions"><button id="print">In / PDF</button><button id="delete-document">Xóa tài liệu</button></div></footer>
+    </main>
+  </div>
+  <input type="file" id="file-input" accept=".md,.markdown,.txt,text/plain,text/markdown" hidden>
+  <input type="file" id="restore-input" accept=".json,application/json" hidden>
+  <div class="toast" id="toast" role="status" hidden></div>
+  <script src="vendor/markdown-it.min.js"></script><script src="vendor/purify.min.js"></script>
+  <script src="vendor/codemirror.js"></script><script src="vendor/overlay.js"></script><script src="vendor/xml.js"></script><script src="vendor/markdown.js"></script><script src="vendor/gfm.js"></script><script src="vendor/continuelist.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

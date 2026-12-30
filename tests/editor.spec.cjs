@@ -1,0 +1,63 @@
+const {test, expect} = require('@playwright/test');
+async function setContent(page, content) {await page.locator('.CodeMirror').evaluate((el, value) => el.CodeMirror.setValue(value), content);}
+test('edits, renders tasks and tables, autosaves, and navigates between documents', async ({page}) => {
+  const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('./');
+  await expect(page.locator('#preview h1')).toHaveText('Một khoảng trống cho ý tưởng ✦');
+  await expect(page.locator('#preview input[type=checkbox]')).toHaveCount(3);
+  await page.screenshot({path:'test-results/desktop.png',fullPage:true});
+  await page.locator('#document-title').fill('Ghi chú kiểm thử');
+  await setContent(page, '# Dự án mới\n\n- [x] Đã hoàn thành\n- [ ] Tiếp tục\n\n| A | B |\n| --- | --- |\n| 1 | 2 |');
+  await expect(page.locator('#preview table td')).toHaveCount(2);
+  await expect(page.locator('#preview input:checked')).toHaveCount(1);
+  await expect(page.locator('#save-status')).toHaveText('Đã lưu trên máy');
+  await page.reload();
+  await expect(page.locator('#document-title')).toHaveValue('Ghi chú kiểm thử');
+  await expect(page.locator('#preview h1')).toHaveText('Dự án mới');
+  await page.getByRole('button', {name:'Tài liệu mới', exact:false}).click();
+  await expect(page.locator('#document-count')).toHaveText('2');
+  await page.locator('#document-list').getByRole('button', {name:/Ghi chú kiểm thử/}).click();
+  await expect(page.locator('#preview h1')).toHaveText('Dự án mới');
+  expect(errors).toEqual([]);
+});
+test('untrusted content cannot execute and exported HTML has its own document', async ({page}) => {
+  const externalRequests = []; page.on('request', (request) => { if (new URL(request.url()).hostname === 'example.com') externalRequests.push(request.url()); });
+  await page.goto('./');
+  await setContent(page, '# Safe\n\n<img src=x onerror="window.pwned=1">\n\n<script>window.pwned=2</script>\n\n[unsafe](javascript:alert(1))\n\n![remote](https://example.com/pixel.png)');
+  await expect(page.locator('#preview script,#preview img')).toHaveCount(0);
+  expect(await page.evaluate(() => window.pwned)).toBeUndefined();
+  await expect(page.locator('#preview a[href^="javascript:"]')).toHaveCount(0);
+  expect(externalRequests).toEqual([]);
+  await page.locator('#document-title').fill('</title><script>bad()</script>');
+  const download = page.waitForEvent('download'); await page.locator('#export-html').click();
+  const file = await download; const stream = await file.createReadStream();
+  let html = ''; for await (const chunk of stream) html += chunk;
+  expect(html).toContain('<!doctype html>');expect(html).not.toContain('<script>');expect(html).toContain('&lt;script&gt;');
+});
+test('import, backup restore, formatting and mobile preview work', async ({page}) => {
+  await page.goto('./');
+  await page.locator('#file-input').setInputFiles({name:'test.md',mimeType:'text/markdown',buffer:Buffer.from('# Nội dung nhập\n\nXin chào')});
+  await expect(page.locator('#preview h1')).toHaveText('Nội dung nhập');
+  await page.getByRole('button', {name:'In đậm',exact:true}).click();
+  await expect(page.locator('#preview strong')).toHaveCount(1);
+  const backup = {documents:[{id:'demo',title:'Khôi phục',content:'# Từ bản sao lưu',updatedAt:new Date().toISOString()}]};
+  await page.locator('#restore-input').setInputFiles({name:'backup.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(backup))});
+  await expect(page.locator('#preview h1')).toHaveText('Từ bản sao lưu');
+  await page.setViewportSize({width:390,height:844});await page.reload();
+  await page.getByRole('button',{name:'Xem trước',exact:true}).click();
+  await expect(page.locator('#preview h1')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.locator('#theme').click(); await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
+  await page.screenshot({path:'test-results/mobile.png',fullPage:true});
+});
+test('storage exhaustion is visible and invalid backups preserve documents', async ({page}) => {
+  await page.goto('./');
+  const count = await page.locator('#document-count').textContent();
+  await page.locator('#restore-input').setInputFiles({name:'broken.json',mimeType:'application/json',buffer:Buffer.from('{"documents":[{"bad":true}]}')});
+  await expect(page.locator('#toast')).toContainText('không hợp lệ');
+  await expect(page.locator('#document-count')).toHaveText(count);
+  await page.evaluate(() => { Storage.prototype.setItem = () => { throw new DOMException('full','QuotaExceededError'); }; });
+  await setContent(page, '# Vẫn có thể tải file');
+  await expect(page.locator('#save-status')).toHaveText('Chưa lưu — hãy tải bản sao');
+  const download = page.waitForEvent('download');await page.locator('#export-markdown').click();expect((await download).suggestedFilename()).toMatch(/\.md$/);
+});
